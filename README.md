@@ -17,19 +17,18 @@
 
 ## Project Structure
 ```bash
-├── pokemondb/                                    # Pre-configured PostgreSQL database cluster 
 ├── PokedexExplorer/                              # Main WPF Application
-│   ├── PokedexExplorer/PokedeData/               # Database Context and PokéAPI Fetcher logic
-│   ├── PokedexExplorer/Data/PokemonDbContext.cs  # Main database initialization file
-│   ├── PokedexExplorer/Models/                   # Entity Framework Data Models (Pokemon, Move, etc.)
-│   ├── PokedexExplorer/ViewModels/               # UI Logic and Data Binding (if applicable)
-│   ├── PokedexExplorer/MainWindow.xaml           # Main UI Layout
+│   ├── PokedexExplorer/Data/                     # DbContext, PokéAPI fetcher, search, and detail logic
+│   ├── PokedexExplorer/Model/                    # Entity Framework data models (Pokemon, Move, etc.)
+│   ├── PokedexExplorer/App.xaml                  # Application resources and startup
+│   ├── PokedexExplorer/MainWindow.xaml           # Main UI layout
 │   ├── PokedexExplorer/PokedexExplorer.csproj    # Project build file
-│   └── PokedexExplorer.sln                       # Visual Studio Solution
-├── ORM_presentation_CZ.md                        # Project presentation in czech
-├── ORM_presentation_EN.md                        # Project presentation in english
+│   └── PokedexExplorer.sln                       # Visual Studio solution
+├── ORM_presentation_CZ.pdf                       # Project presentation in Czech
+├── ORM_presentation_EN.pdf                       # Project presentation in English
 ├── TUTORIAL.md                                   # Step-by-step educational guide
-├── TUTORIAL_CZ.md                                # Step-by-step educational guide in czech
+├── TUTORIAL_CZ.md                                # Step-by-step educational guide in Czech
+├── LICENSE                                       # BSD 3-Clause License
 └── README.md                                     # Project readme
 ```
 
@@ -48,30 +47,21 @@ Before you begin, ensure you have the following installed on your system:
 
 ## Quick Start
 ### 1. Database initialization
-To set up a new localized database cluster for this project, follow these steps:
-- Open your terminal or command prompt.  
-- Navigate to your PostgreSQL `bin` directory (on Windows usually `C:\Program Files\PostgreSQL\17\bin`).
-```bash
-cd C:\Program Files\PostgreSQL\17\bin
-```
+The raw PostgreSQL data cluster (`pokemondb/`) is not tracked in this repository. To run the application with your own PostgreSQL instance:
+1. Ensure PostgreSQL 17 is installed and running (the app defaults to port `5433`; update `PokemonDbContext.cs` if your server uses port `5432` or different credentials).
+2. Configure the credentials passed to `new PokemonDbContext(username, password)` in `PokedexExplorer/PokedexExplorer/MainWindow.xaml.cs` (currently `"skyre"`, `""`).
+3. On the first run against an empty database, set `INITIALIZE_TABLES = true` and `INITIALIZE_DATA = true` in `PokedexExplorer/PokedexExplorer/MainWindow.xaml.cs` to create the schema and fetch data from PokéAPI (set them back to `false` afterwards).
 
-- Run the following command to start to databaze from project folder:
-```bash
-pg_ctl start -D <your_repository_path>\pokemondb\
-```
-- Ensure PostgreSQL is running (default port 5432 or update `PokemonDbContext`).
+For detailed instructions, see [TUTORIAL.md](TUTORIAL.md) (or [TUTORIAL_CZ.md](TUTORIAL_CZ.md)).
 
 ### Database configuration (if needed)
-**1. Adjusting Port and Credentials**
+**Adjusting Port and Credentials**
 
-In the `Data/PokemonDbContext.cs` file, locate the OnConfiguring method. You need to set the parameters here to match your PostgreSQL setup:
+In `PokedexExplorer/PokedexExplorer/Data/PokemonDbContext.cs`, locate the `OnConfiguring` method and adjust the connection string to match your PostgreSQL setup:
 
 ```csharp
 protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder) {
-    // Host: Server address (use 'localhost' for your local PC)
-    // Port: In this tutorial, we use 5433 (the standard default is 5432)
-    // Username/Password: Credentials chosen during installation (e.g., postgres/postgres)
-    optionsBuilder.UseNpgsql("Host=localhost;Port=5433;Username=postgres;Password=postgres;Database=postgres;");
+    optionsBuilder.UseNpgsql("Host=localhost;Port=5433;Username=" + this.name + ";Password=" + password + ";Database=postgres;Client Encoding=UTF8;");
 }
 ```
 
@@ -80,11 +70,11 @@ You can build and run the application in visual studio or directly from the comm
 1. Open a Windows PowerShell terminal in the root directory of the repository.
 2. Execute the following command in console:
 ```powershell
-dotnet run --project .\PokedexExplorer\PokedexExplorer.csproj
+dotnet run --project .\PokedexExplorer\PokedexExplorer\PokedexExplorer.csproj
 ```
 or 
 ```powershell
-dotnet run --project <your_repository_path>\PokedexExplorer\PokedexExplorer.csproj
+dotnet run --project <your_repository_path>\PokedexExplorer\PokedexExplorer\PokedexExplorer.csproj
 ```
 
 What happens during `dotnet run`:
